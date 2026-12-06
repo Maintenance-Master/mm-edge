@@ -38,6 +38,9 @@
       "handlers": ["mmEdgeFile", "console"],
       "level": "INFO",
       "propagate": false
+    },
+    "pymodbus.logging":{
+      "level": "ERROR"
     }
   },
   "root": {

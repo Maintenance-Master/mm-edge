@@ -28,6 +28,7 @@ venv
 
 # --- MM-owned additions ---
 *.db
+secrets/
 
 # Upstream connector/converter log files (per-instance, random-suffixed name)
 modbus_connector_*_connector.log

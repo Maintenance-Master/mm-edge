@@ -11,8 +11,8 @@ from mm_edge.telemetry.models import (
 class MMTelemetryEnvelopeFactory:
     SCHEMA_VERSION = 1
 
-    def __init__(self, gateway_dentity: GatewayIdentity):
-        self._gateway_identity = gateway_dentity
+    def __init__(self, gateway_identity: GatewayIdentity):
+        self._gateway_identity = gateway_identity
 
     def create(self, readings: list[MMTechnicalReading],) -> MMTelemetryEnvelope:
         sent_at = self._utc_now_iso()
