@@ -1,0 +1,25 @@
+
+# Exclude everything by default.
+**
+
+# Include only runtime source and dependencies.
+!requirements.txt
+!mm_edge/
+!mm_edge/**
+!thingsboard_gateway/
+!thingsboard_gateway/**
+
+# Exclude generated files, caches and local secrets.
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/.pytest_cache/
+**/.venv/
+**/logs/
+**/data/
+**/secrets/
+**/*.db
+**/*.db-*
+**/*.sqlite
+**/*.sqlite3
+**/*.log

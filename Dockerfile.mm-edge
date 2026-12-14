@@ -1,0 +1,45 @@
+FROM python:3.11-slim
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONPATH=/app \
+    MM_EDGE_CONFIG_DIR=/app/config \
+    MM_EDGE_DATA_DIR=/app/data/sqlite \
+    MM_EDGE_SECRETS_DIR=/app/secrets \
+    MM_EDGE_LOGS_DIR=/app/logs
+
+WORKDIR /app
+
+# Install Python dependencies during the image build, not dynamically when the gateway starts.
+COPY requirements.txt ./requirements.txt
+
+RUN python -m pip install --no-cache-dir \
+        -r requirements.txt \
+        "pymodbus==3.9.2" \
+        "pyserial" \
+        "pyserial-asyncio" \
+        "paho-mqtt>=2,<3"
+
+COPY thingsboard_gateway/ ./thingsboard_gateway/
+COPY mm_edge/ ./mm_edge/
+
+# The gateway must not depend on files embedded in the image for its operational data.
+RUN mkdir -p \
+        /app/config \
+        /app/data/sqlite \
+        /app/secrets \
+        /app/logs
+
+# Validate the important imports during the build.
+RUN python -c \
+    "from mm_edge.main import main; print('MM Edge imports OK')"
+
+# Run as an unprivileged user.
+RUN useradd --system --uid 10001 --home-dir /app mm-edge \
+    && chown -R mm-edge:mm-edge /app
+
+USER mm-edge
+
+STOPSIGNAL SIGTERM
+
+CMD ["python", "-m", "mm_edge.main"]
