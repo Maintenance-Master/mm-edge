@@ -4,6 +4,7 @@ import ssl
 import threading
 
 from uuid import UUID
+from pathlib import Path
 
 import paho.mqtt.client as mqtt
 
@@ -29,15 +30,17 @@ class MqttCloudClient:
         self._client_id = f"gw-{gateway_id.hex}"
         self._username = self._client_id
 
-        password_environment_variable = config.get("passwordEnvironmentVariable", "MM_MQTT_PASSWORD")
+        password_file = config.get("passwordFile")
 
-        self._password = os.getenv(password_environment_variable)
+        if password_file:
+            self._password = Path(password_file).read_text(encoding="utf-8").rstrip("\r\n")
+        else:
+            password_environment_variable = config.get("passwordEnvironmentVariable", "MM_MQTT_PASSWORD")
+
+            self._password = os.getenv(password_environment_variable)
 
         if not self._password:
-            raise RuntimeError(
-                f"MQTT password environment variable "
-                f"'{password_environment_variable}' is not set."
-            )
+            raise RuntimeError("MQTT password is missing or empty.")
 
         self._topic = self._build_telemetry_topic()
 

@@ -73,9 +73,7 @@ def prepare_cloud_config(
     ca_filename = Path(config["caCertificate"])
 
     if ca_filename.is_absolute() or ca_filename.name != str(ca_filename):
-        raise ValueError(
-            "cloud.caCertificate must be a filename, not a path"
-        )
+        raise ValueError("cloud.caCertificate must be a filename, not a path")
 
     ca_path = secrets_dir / ca_filename
 
@@ -85,6 +83,21 @@ def prepare_cloud_config(
         )
 
     config["caCertificate"] = str(ca_path.resolve())
+
+    password_filename = config.get("passwordFile")
+
+    if password_filename:
+        password_name = Path(password_filename)
+
+        if (password_name.is_absolute() or password_name.name != str(password_name)):
+            raise ValueError("cloud.passwordFile must be a filename, not a path")
+
+        password_path = secrets_dir / password_name
+
+        if not password_path.is_file():
+            raise FileNotFoundError(f"MQTT password file not found: {password_path}")
+
+        config["passwordFile"] = str(password_path.resolve())
 
     return config
 

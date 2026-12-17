@@ -22,6 +22,7 @@
     "keepAliveSeconds": 60,
     "publishTimeoutSeconds": 10,
     "retryDelaySeconds": 3,
+    "passwordFile": "mqtt_password",
     "passwordEnvironmentVariable": "MM_MQTT_PASSWORD",
     "heartbeatIntervalSeconds": 10
   },
